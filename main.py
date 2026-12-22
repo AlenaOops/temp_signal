@@ -2,6 +2,7 @@ import numpy as np
 from src.generator import generate_temperature_signal
 from src.receiver import Receiver, Sampler
 from src.processing import ema, fir_filter, FIR_COEFFS
+from src.database import Database
 
 t, x_full = generate_temperature_signal(n_samples=1000, fs=50.0)
 
@@ -21,3 +22,9 @@ print("После дискретизации:", len(x_ds))
 print("Среднее до обработки:", round(float(x_ds.mean()), 3))
 print("Среднее после EMA:", round(float(x_ema.mean()), 3))
 print("Среднее после КИХ:", round(float(x_fir.mean()), 3))
+
+db = Database()
+sid = db.save("temperature_emulator", 25, x_ds.tobytes(), x_ema.mean())
+print("Сохранено в БД: id =", sid)
+print("Хеш SHA-256:", db.hash_data(x_ds.tobytes())[:16], "...")
+print("Записей в БД:", len(db.all()))
